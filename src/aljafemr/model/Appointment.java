@@ -27,13 +27,12 @@ public class Appointment {
 
     // Parameterized constructor
     /**
-     * Constructor creates a SCHEDULED appointment object after validating the input fields.
+     * Constructor creates a SCHEDULED appointment object after validating the input fields. Status is not a constructor parameter, always starts as SCHEDULED, no public setter.
      * @param appointmentId Required, prefix 'A', 4 characters long, last 3 must be digits, immutable.
      * @param patient Required.
      * @param doctor Required.
      * @param dateTime Required, truncated to whole minutes (seconds and nanoseconds set to zero), past and future dates both accepted
      * @param reason Required, limited to 100 characters.
-     * @notes Status is not a constructor parameter, always starts as SCHEDULED, no public setter.
      *
      * @throws InvalidDataException if any fields above fail their rules. No object is created.
      */
