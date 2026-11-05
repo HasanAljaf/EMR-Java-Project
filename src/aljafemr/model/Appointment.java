@@ -96,6 +96,7 @@ public class Appointment {
      * Reschedules a SCHEDULED appointment.
      * Success: the appointment's date/time changes.
      * If an exception is thrown, the date/time is unchanged.
+     * Same date/time is harmless if it’s still in the future; a past date/time is rejected even if unchanged.
      * @param value is required, truncated to minutes (seconds & nanoseconds set to zero), past date/time is rejected.
      * @throws InvalidDataException when value is null or in the past, or status is not SCHEDULED.
      */

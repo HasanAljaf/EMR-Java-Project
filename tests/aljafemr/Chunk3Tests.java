@@ -430,21 +430,21 @@ public class Chunk3Tests {
             }
             System.out.println(" ");
 
+            Appointment pastAppt = new Appointment("A171", patientOne, doctorOne, LocalDateTime.now().minusDays(5), "Fake, fake appointment.");
+            LocalDateTime dateBefore4 = pastAppt.getDateTime();
             try {
-                System.out.println("TEST: Rescheduling past appointment with the same time.");
-                Appointment pastAppt = new Appointment("A171", patientOne, doctorOne, LocalDateTime.now().plusDays(5), "Fake, fake appointment.");
-                LocalDateTime dateBefore4 = pastAppt.getDateTime();
+                System.out.println("TEST: Rescheduling past appointment with the same time.\n(expected outcome: past same-time reschedule is rejected)");
                 System.out.println("Created a past scheduled appointment.\nCurrent date: " + pastAppt.getDateTime());
                 System.out.println("Rescheduling with same date...");
                 pastAppt.reschedule(dateBefore4);
-                System.out.println("rescheduled.\nDate: " + pastAppt.getDateTime());
+                System.out.println("BUG: accepted");
+            } catch (InvalidDataException e){
+                System.out.println("Rejected as expected: " + e.getMessage());
                 if (pastAppt.getDateTime().equals(dateBefore4)){
                     System.out.println("Date/time is unchanged as expected ✅");
                 } else {
                     System.out.println("Date/time changed unexpectedly ❌");
                 }
-            } catch (InvalidDataException e){
-                System.out.println("BUG: " + e.getMessage());
             }
             System.out.println(" ");
 
