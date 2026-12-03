@@ -35,8 +35,8 @@ public class Doctor extends Person{
     }
 
     // Getters
-    public String getSpecialty() { return specialty; }
-    public String getLicenseNumber() { return licenseNumber; }
+    public String getSpecialty() { return this.specialty; }
+    public String getLicenseNumber() { return this.licenseNumber; }
 
     // Setters
     public void setSpecialty(String newSpecialty) throws InvalidDataException{
@@ -61,7 +61,7 @@ public class Doctor extends Person{
                 "ID: " + getId() + "\n" +
                 "Name: " + getFullName() + "\n" +
                 "DOB: " + getDateOfBirth() + "\n" +
-                "Specialty: " + this.specialty + "\n" +
-                "License Number: " + this.licenseNumber;
+                "Specialty: " + getSpecialty() + "\n" +
+                "License Number: " + getLicenseNumber();
     }
 }

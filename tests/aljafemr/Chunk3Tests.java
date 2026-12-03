@@ -5,7 +5,6 @@ import aljafemr.model.AppointmentStatus;
 import aljafemr.model.Patient;
 import aljafemr.model.Doctor;
 import aljafemr.exception.InvalidDataException;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 

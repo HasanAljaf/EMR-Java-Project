@@ -8,6 +8,7 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import static aljafemr.model.Person.isAllDigitsFrom;
 import static aljafemr.model.Person.validateStringInput;
+import static aljafemr.model.Person.objectNullCheck;
 
 /**
  * Appointment is a booking that connects one patient and one doctor at a date/time, with a controlled status.
@@ -68,11 +69,6 @@ public class Appointment {
         }
         if (!isAllDigitsFrom(value, 1)) {
             throw new InvalidDataException("Invalid ID format: Last 3 characters must be digits.");
-        }
-    }
-    private void objectNullCheck(Object value, String fieldName) throws InvalidDataException {
-        if (value == null){
-            throw new InvalidDataException(fieldName + " is required.");
         }
     }
     private LocalDateTime validateThenTruncate(LocalDateTime value) throws InvalidDataException {

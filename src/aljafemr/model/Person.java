@@ -96,6 +96,11 @@ public abstract class Person {
         }
         return true;
     }
+    protected static void objectNullCheck(Object value, String fieldName) throws InvalidDataException {
+        if (value == null){
+            throw new InvalidDataException(fieldName + " is required.");
+        }
+    }
 
     public abstract String displayDetails();
 }
