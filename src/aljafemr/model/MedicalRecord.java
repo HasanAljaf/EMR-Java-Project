@@ -12,7 +12,6 @@ import static aljafemr.model.Person.objectNullCheck;
 /**
  * A Medical Record creates and stores record information, and produces a formatted record summary for console display.
  */
-
 public class MedicalRecord {
     // Fields
     private final String recordId;

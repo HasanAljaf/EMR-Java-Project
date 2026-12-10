@@ -121,6 +121,7 @@ classDiagram
       +cancelAppointment(String) void
       +completeAppointment(String) void
       +addMedicalRecord(...) MedicalRecord
+      -formatId(int, String) String
     }
 
     class MenuManager {
