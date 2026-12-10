@@ -6,7 +6,7 @@ A console-based Electronic Medical Record (EMR) application written in plain Jav
 
 ## Project Status
 
-🚧 Chunk 4 complete, Chunk 5 next.
+🚧 Chunk 5 complete, Chunk 6 next.
 
 (see [Development Plan](#development-plan)).
 
@@ -75,7 +75,7 @@ Steps below are completed in the listed order.
 2. `Person`, `Patient`, and `Doctor` ✅
 3. `AppointmentStatus` and `Appointment` ✅
 4. `MedicalRecord` ✅
-5. Patient and doctor management in `EMRSystem`
+5. Patient and doctor management in `EMRSystem` ✅
 6. Appointment management and conflict detection
 7. Console menus and input validation
 8. File persistence
