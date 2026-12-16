@@ -107,21 +107,21 @@ classDiagram
       -int nextDoctorId
       -int nextAppointmentId
       -int nextRecordId
+      -formatId(int, String) String
       +addPatient(Patient) void
       +findPatientById(String) Patient
       +listPatients() List~Patient~
       +addDoctor(Doctor) void
       +findDoctorById(String) Doctor
       +listDoctors() List~Doctor~
-      +scheduleAppointment(...) Appointment
+      +scheduleAppointment(String, String, LocalDateTime) Appointment
       +findAppointmentById(String) Appointment
       +findPatientAppointments(String) List~Appointment~
       +findDoctorAppointments(String) List~Appointment~
-      +hasSchedulingConflict(...) boolean
+      +hasSchedulingConflict(Doctor, LocalDateTime) boolean
       +cancelAppointment(String) void
       +completeAppointment(String) void
-      +addMedicalRecord(...) MedicalRecord
-      -formatId(int, String) String
+      +addMedicalRecord(String, String, String, String, LocalDate) MedicalRecord
     }
 
     class MenuManager {
@@ -136,7 +136,7 @@ classDiagram
     }
 
     class EMRApplication {
-      +main(String[])$ void
+      +main(String[]) $ void
     }
 
     class RecordNotFoundException

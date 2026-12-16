@@ -4,11 +4,17 @@ package aljafemr.application;
 import aljafemr.model.Patient;
 import aljafemr.model.Doctor;
 import aljafemr.model.Appointment;
+import aljafemr.model.MedicalRecord;
 import aljafemr.exception.InvalidDataException;
 import aljafemr.exception.RecordNotFoundException;
+import aljafemr.exception.AppointmentConflictException;
 
 // Util Imports
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -16,9 +22,9 @@ import java.util.List;
  */
 public class EMRSystem {
     // Fields
-    private final ArrayList<Patient> patients = new ArrayList<Patient>();
-    private final ArrayList<Doctor> doctors = new ArrayList<Doctor>();
-    private final ArrayList<Appointment> appointments = new ArrayList<Appointment>();
+    private final ArrayList<Patient> patients = new ArrayList<>();
+    private final ArrayList<Doctor> doctors = new ArrayList<>();
+    private final ArrayList<Appointment> appointments = new ArrayList<>();
     private int nextPatientId;
     private int nextDoctorId;
     private int nextAppointmentId;
@@ -41,6 +47,11 @@ public class EMRSystem {
             throw new InvalidDataException(fieldName + " is required; cannot be null");
         }
     }
+    private static void validateIdInput(String value, String fieldName) throws InvalidDataException {
+        if (value == null || value.isBlank()){
+            throw new InvalidDataException("Error: " + fieldName + " is required.");
+        }
+    }
 
     /**
      * Formats ID of given fieldName into a string.
@@ -50,7 +61,7 @@ public class EMRSystem {
      */
     public String formatId(String fieldName) throws InvalidDataException {
         if (fieldName == null || fieldName.isBlank()) {
-            throw new InvalidDataException("Error: fieldName is required.");
+            throw new InvalidDataException("Error: input is required.");
         }
         char prefix;
         int nextId = switch (fieldName.toLowerCase()) {
@@ -101,9 +112,7 @@ public class EMRSystem {
      * @return Patient object.
      */
     public Patient findPatientById(String id) throws InvalidDataException, RecordNotFoundException {
-        if (id == null || id.isBlank()) {
-            throw new InvalidDataException("ID input is required.");
-        }
+        validateIdInput(id, "patient ID");
         for (Patient patient : patients) {
             if (patient.getId().equals(id)){
                 return patient;
@@ -115,7 +124,7 @@ public class EMRSystem {
      * @return A copy of patients list.
      */
     public List<Patient> listPatients() {
-        return new ArrayList<Patient>(patients);
+        return new ArrayList<>(patients);
     }
 
     // DOCTOR OPERATIONS
@@ -146,9 +155,7 @@ public class EMRSystem {
      * @return Doctor object.
      */
     public Doctor findDoctorById(String id) throws InvalidDataException, RecordNotFoundException {
-        if (id == null || id.isBlank()) {
-            throw new InvalidDataException("ID input is required");
-        }
+        validateIdInput(id, "doctor ID");
         for (Doctor doctor : doctors) {
             if (doctor.getId().equals(id)) {
                 return doctor;
@@ -160,7 +167,146 @@ public class EMRSystem {
      * @return A copy of doctors list.
      */
     public List<Doctor> listDoctors() {
-        return new ArrayList<Doctor>(doctors);
+        return new ArrayList<>(doctors);
+    }
+
+    // APPOINTMENT OPERATIONS
+    /**
+     * Resolves patient and doctor, validates the date/time, checks for conflict, then adds a new appointment.
+     * @param patientId Required, not null.
+     * @param doctorId Required, not null.
+     * @param dateTime Required, not null, must be in the future.
+     * @param reason Required, not null.
+     * @return The appointment that was added.
+     * @throws InvalidDataException When any arguments above fail their rules.
+     * @throws RecordNotFoundException When either patient or doctor does not exist.
+     * @throws AppointmentConflictException When there is an existing appointment with the same doctor, date/time, and isOccupyingSlot().
+     */
+    public Appointment scheduleAppointment(String patientId, String doctorId, LocalDateTime dateTime, String reason) throws InvalidDataException, RecordNotFoundException, AppointmentConflictException{
+        objectNullCheck(dateTime, "date/time");
+        Patient patient = findPatientById(patientId);
+        Doctor doctor = findDoctorById(doctorId);
+        String appointmentId = formatId("Appointments");
+        Appointment newAppointment = new Appointment(appointmentId, patient, doctor, dateTime, reason);
+        if (newAppointment.getDateTime().isBefore(LocalDateTime.now())){
+            throw new InvalidDataException("Error: date/time must be in the future.");
+        }
+        if (hasSchedulingConflict(doctor, newAppointment.getDateTime())){
+            throw new AppointmentConflictException("Error: doctor " + doctorId + " already has an appointment at " + dateTime);
+        }
+        appointments.add(newAppointment);
+        String digitsOfId = newAppointment.getAppointmentId().substring(1);
+        nextAppointmentId = Integer.parseInt(digitsOfId) + 1;
+        return newAppointment;
+    }
+    /**
+     * Finds and returns appointment of given ID
+     * @param id Required, not null.
+     * @throws InvalidDataException When ID is null or blank.
+     * @throws RecordNotFoundException When no appointment with the given ID exists.
+     * @return Appointment object of the given ID.
+     */
+    public Appointment findAppointmentById(String id) throws InvalidDataException, RecordNotFoundException {
+        validateIdInput(id, "appointment ID");
+        for (Appointment appointment : appointments){
+            if (appointment.getAppointmentId().equals(id)){
+                return appointment;
+            }
+        }
+        throw new RecordNotFoundException("No appointment found with ID: " + id);
+    }
+    /**
+     * Returns appointments associated with given patient.
+     * @param patientId Required, not null.
+     * @throws InvalidDataException When patient is null.
+     * @throws RecordNotFoundException When no patient with the given ID is found.
+     * @return List of Appointments associated with the given patient.
+     */
+    public List<Appointment> findPatientAppointments(String patientId) throws InvalidDataException, RecordNotFoundException {
+        Patient patient = findPatientById(patientId);
+        ArrayList<Appointment> patientAppointments = new ArrayList<>();
+        for (Appointment appointment : appointments){
+            if (appointment.getPatient().equals(patient)){
+                patientAppointments.add(appointment);
+            }
+        }
+        return patientAppointments;
+    }
+    /**
+     * Returns appointments associated with given doctor.
+     * @param doctorId Required, not null.
+     * @throws InvalidDataException When doctor is null.
+     * @throws RecordNotFoundException When no doctor with the given ID is found.
+     * @return List of appointments associated with the given doctor, sorted by date/time.
+     */
+    public List<Appointment> findDoctorAppointments(String doctorId) throws InvalidDataException, RecordNotFoundException {
+        Doctor doctor = findDoctorById(doctorId);
+        ArrayList<Appointment> doctorAppointments = new ArrayList<>();
+        for (Appointment appointment : appointments){
+            if (appointment.getDoctor().equals(doctor)){
+                doctorAppointments.add(appointment);
+            }
+        }
+        doctorAppointments.sort(Comparator.comparing(Appointment::getDateTime));
+        return doctorAppointments;
+    }
+    /**
+     * Detects another scheduled appointment for the doctor at the exact same dateTime - will be truncated to minutes.
+     * @param doctor Required, not null.
+     * @param dateTime Required, not null; truncated to minutes by this method.
+     * @return True if there's an appointment with the same doctor, at the same date/time, that isOccupyingSlot(). False otherwise.
+     * @throws InvalidDataException If doctor or dateTime is null.
+     */
+    public boolean hasSchedulingConflict(Doctor doctor, LocalDateTime dateTime) throws InvalidDataException {
+        objectNullCheck(doctor, "Doctor");
+        objectNullCheck(dateTime, "Date/Time");
+        LocalDateTime truncatedDateTime = dateTime.truncatedTo(ChronoUnit.MINUTES);
+        for (Appointment appointment : appointments){
+            if (appointment.getDoctor().equals(doctor) && appointment.getDateTime().equals(truncatedDateTime) && appointment.isOccupyingSlot()){
+                return true;
+            }
+        }
+        return false;
+    }
+    /**
+     * Delegates the valid state change to Appointment.
+     * @param appointmentId Required, not null.
+     * @throws InvalidDataException When appointmentId is null, and invalid status transitions (already canceled or completed appointment).
+     * @throws RecordNotFoundException When no appointment with the given ID is found.
+     */
+    public void cancelAppointment(String appointmentId) throws InvalidDataException, RecordNotFoundException {
+        Appointment appointmentToCancel = findAppointmentById(appointmentId);
+        appointmentToCancel.cancel();
+    }
+    /**
+     * Delegates the valid state change to Appointment.
+     * @param appointmentId Required, not null.
+     * @throws InvalidDataException When appointmentId is null, and invalid status transitions (already completed or canceled appointment).
+     * @throws RecordNotFoundException When no appointment with the given ID is found.
+     */
+    public void completeAppointment(String appointmentId) throws InvalidDataException, RecordNotFoundException {
+        Appointment appointmentToComplete = findAppointmentById(appointmentId);
+        appointmentToComplete.complete();
+    }
+    /**
+     * Finds the patient and doctor, creates the record, and adds it to patient's history.
+     * @param patientId Required, not null.
+     * @param doctorId Required, not null.
+     * @param diagnosis Required, not null, validated inside MedicalRecord.
+     * @param notes Required, not null, validated inside MedicalRecord.
+     * @param entryDate Required, not null.
+     * @return The medical record that was added.
+     * @throws InvalidDataException When any param above fails its rules.
+     * @throws RecordNotFoundException When no patient or doctor found with the given IDs.
+     */
+    public MedicalRecord addMedicalRecord(String patientId, String doctorId, String diagnosis, String notes, LocalDate entryDate) throws InvalidDataException, RecordNotFoundException {
+        Patient recordPatient = findPatientById(patientId);
+        Doctor recordAuthor = findDoctorById(doctorId);
+        String recordId = formatId("records");
+        MedicalRecord newMedicalRecord = new MedicalRecord(recordId, entryDate, recordAuthor, diagnosis, notes);
+        recordPatient.addMedicalRecord(newMedicalRecord);
+        String digitsOfId = newMedicalRecord.getRecordId().substring(1);
+        nextRecordId = Integer.parseInt(digitsOfId) + 1;
+        return newMedicalRecord;
     }
 }
-
