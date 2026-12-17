@@ -1,10 +1,7 @@
 package aljafemr.application;
 
 // Class Imports
-import aljafemr.model.Patient;
-import aljafemr.model.Doctor;
-import aljafemr.model.Appointment;
-import aljafemr.model.MedicalRecord;
+import aljafemr.model.*;
 import aljafemr.exception.InvalidDataException;
 import aljafemr.exception.RecordNotFoundException;
 import aljafemr.exception.AppointmentConflictException;
@@ -251,6 +248,12 @@ public class EMRSystem {
         return doctorAppointments;
     }
     /**
+     * @return A copy of appointments list.
+     */
+    public List<Appointment> listAppointments() {
+        return new ArrayList<>(appointments);
+    }
+    /**
      * Detects another scheduled appointment for the doctor at the exact same dateTime - will be truncated to minutes.
      * @param doctor Required, not null.
      * @param dateTime Required, not null; truncated to minutes by this method.
@@ -308,5 +311,57 @@ public class EMRSystem {
         String digitsOfId = newMedicalRecord.getRecordId().substring(1);
         nextRecordId = Integer.parseInt(digitsOfId) + 1;
         return newMedicalRecord;
+    }
+
+    /**
+     * For loading saved data only. Does not check future time or conflicts.
+     * @param id
+     * @param patientId
+     * @param doctorId
+     * @param dateTime
+     * @param reason
+     * @param status
+     * @throws InvalidDataException When arguments provided are invalid.
+     * @throws RecordNotFoundException When a specified patient or doctor does not exist.
+     */
+    public void loadAppointment(String id, String patientId, String doctorId, LocalDateTime dateTime, String reason, AppointmentStatus status) throws InvalidDataException, RecordNotFoundException {
+        Patient patient = findPatientById(patientId);
+        Doctor doctor = findDoctorById(doctorId);
+        objectNullCheck(status, "appointment status");
+        for (Appointment appointment : appointments){
+            if (appointment.getAppointmentId().equals(id)){
+                throw new InvalidDataException("Duplicate appointment ID: " + id);
+            }
+        }
+        Appointment loadedAppointment = new Appointment(id, patient, doctor, dateTime, reason);
+        if (status.equals(AppointmentStatus.CANCELLED)){
+            loadedAppointment.cancel();
+        }
+        if (status.equals(AppointmentStatus.COMPLETED)){
+            loadedAppointment.complete();
+        }
+        appointments.add(loadedAppointment);
+        int digitsOfId = Integer.parseInt(loadedAppointment.getAppointmentId().substring(1));
+        nextAppointmentId = Math.max(nextAppointmentId, digitsOfId + 1);
+    }
+
+    /**
+     * For loading saved data only. Does not check future time or conflicts.
+     * @param recordId
+     * @param patientId
+     * @param doctorId
+     * @param entryDate
+     * @param diagnosis
+     * @param notes
+     * @throws InvalidDataException When arguments provided are invalid.
+     * @throws RecordNotFoundException When a specified patient or doctor does not exist.
+     */
+    public void loadMedicalRecord(String recordId, String patientId, String doctorId, LocalDate entryDate, String diagnosis, String notes) throws InvalidDataException, RecordNotFoundException {
+        Patient patient = findPatientById(patientId);
+        Doctor author = findDoctorById(doctorId);
+        MedicalRecord loadedRecord = new MedicalRecord(recordId, entryDate, author, diagnosis, notes);
+        patient.addMedicalRecord(loadedRecord);
+        int digitsOfId = Integer.parseInt(loadedRecord.getRecordId().substring(1));
+        nextRecordId = Math.max(nextRecordId, digitsOfId + 1);
     }
 }

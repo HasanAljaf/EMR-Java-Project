@@ -67,10 +67,13 @@ public class MenuManager {
         while (true){
             System.out.print(prompt);
             String line = scanner.nextLine().trim();
-            if (!line.isEmpty()){
+            if (line.isEmpty()){
+                System.out.println("This field is required.");
+            } else if (line.contains("|")){
+                System.out.println("The | character is not allowed.");
+            } else {
                 return line;
             }
-            System.out.println("This field is required.");
         }
     }
     private LocalDate readDate(String prompt) {
@@ -123,9 +126,10 @@ public class MenuManager {
         if (emrSystem.listPatients().isEmpty()){
             System.out.println("Patient list is empty.");
         } else {
+            System.out.println("◽️".repeat(20));
             for (Person person: emrSystem.listPatients()) {
                 System.out.println(person.displayDetails());
-                System.out.println("====================");
+                System.out.println("◽️".repeat(20));
             }
         }
     }
@@ -133,7 +137,9 @@ public class MenuManager {
     private void handleFindPatient() throws InvalidDataException, RecordNotFoundException {
         String id = readText("Patient ID: ");
         Patient patient = emrSystem.findPatientById(id);
+        System.out.println("◽️".repeat(20));
         System.out.println(patient.displayDetails());
+        System.out.println("◽️".repeat(20));
     }
     // 4.
     private void handleAddDoctor() throws InvalidDataException {
@@ -153,9 +159,10 @@ public class MenuManager {
         if (emrSystem.listDoctors().isEmpty()){
             System.out.println("Doctors list is empty.");
         } else {
+            System.out.println("◽️".repeat(20));
             for (Person person : emrSystem.listDoctors()){
                 System.out.println(person.displayDetails());
-                System.out.println("====================");
+                System.out.println("◽️".repeat(20));
             }
         }
     }
@@ -163,7 +170,9 @@ public class MenuManager {
     private void handleFindDoctor() throws InvalidDataException, RecordNotFoundException {
         String id = readText("Doctor ID: ");
         Doctor doctor = emrSystem.findDoctorById(id);
+        System.out.println("◽️".repeat(20));
         System.out.println(doctor.displayDetails());
+        System.out.println("◽️".repeat(20));
     }
     // 7.
     private void handleScheduleAppointment() throws InvalidDataException, AppointmentConflictException, RecordNotFoundException {
@@ -183,8 +192,10 @@ public class MenuManager {
         if (appointments.isEmpty()){
             System.out.println("Patient " + id + " has no appointments.");
         } else {
+            System.out.println("◽️".repeat(20));
             for (Appointment appointment : appointments){
                 System.out.println(formatAppointment(appointment));
+                System.out.println("◽️".repeat(20));
             }
         }
     }
@@ -195,8 +206,10 @@ public class MenuManager {
         if (appointments.isEmpty()){
             System.out.println("Doctor " + id + " has no appointments.");
         } else {
+            System.out.println("◽️".repeat(20));
             for (Appointment appointment : appointments){
                 System.out.println(formatAppointment(appointment));
+                System.out.println("◽️".repeat(20));
             }
         }
     }
@@ -229,9 +242,10 @@ public class MenuManager {
         if (medicalHistory.isEmpty()){
             System.out.println("Patient " + patientId + " has no records.");
         } else {
+            System.out.println("◽️".repeat(20));
             for (MedicalRecord record : medicalHistory){
                 System.out.println(record.getSummary());
-                System.out.println("====================");
+                System.out.println("◽️".repeat(20));
             }
         }
     }

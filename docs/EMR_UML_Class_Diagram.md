@@ -118,10 +118,13 @@ classDiagram
       +findAppointmentById(String) Appointment
       +findPatientAppointments(String) List~Appointment~
       +findDoctorAppointments(String) List~Appointment~
+      +listAppointments() List~Appointment~
       +hasSchedulingConflict(Doctor, LocalDateTime) boolean
       +cancelAppointment(String) void
       +completeAppointment(String) void
       +addMedicalRecord(String, String, String, String, LocalDate) MedicalRecord
+      +loadAppointment(String, String, String, LocalDateTime, String, AppointmentStatus) void
+      +loadMedicalRecord(String, String, String, LocalDate, String, String) void
     }
 
     class MenuManager {

@@ -88,6 +88,6 @@ public class MedicalRecord {
                 "Entry Date: " + getEntryDate() + "\n" +
                 "Doctor: " + getAuthor().getFullName() + " " + getAuthor().getSpecialty() + "\n" +
                 "Diagnosis: " + getDiagnosis() + "\n" +
-                "Notes: " + getNotes() + "\n";
+                "Notes: " + getNotes();
     }
 }

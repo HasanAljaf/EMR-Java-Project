@@ -1,0 +1,3 @@
+P001|hasan|aljaf|2002-09-29|8027771733|zinah alrobaye
+P002|ameen|aljaf|2002-09-29|8023456678|zinah alrobaye
+P003|mark|zuckerberg|1982-09-12|9566783342|elon musk
